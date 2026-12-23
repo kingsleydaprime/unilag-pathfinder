@@ -5,17 +5,20 @@ const busStopsDetails: LocationBasicDetailsType[] = [
   {
     name: "Education Bus Stop",
     commonName: "Education",
-    icon: "🚏"
+    icon: "🚏",
+    position: [6.51752, 3.38609] // on University Road, level with the Faculty of Education
   },
   {
     name: "Sports Center Bus Stop",
     commonName: "Sports Center",
-    icon: "🚏"
+    icon: "🚏",
+    position: [6.51787, 3.38916] // on University Road, 35 m towards the Main Gate from the Swimming Pool
   },
   {
     name: "New Hall Bus Stop",
     commonName: "New Hall",
-    icon: "🚏"
+    icon: "🚏",
+    position: [6.51914, 3.39259] // on University Road, level with New Hall
   },
   {
     name: "CITS Bus Stop",

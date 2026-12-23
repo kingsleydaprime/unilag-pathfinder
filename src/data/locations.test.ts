@@ -26,7 +26,6 @@ const NEEDS_POSITION = [
   "secondary-gate", "faculty-of-arts",
   "student-affairs-office", "security-office",
   "zenith-bank",
-  "education-bus-stop", "sports-center-bus-stop", "new-hall-bus-stop",
   "education-junction", "sports-center-junction", "new-hall-junction",
   "ecobank-junction",
   "sports-center", "tennis-court",
@@ -117,6 +116,12 @@ describe("walking routes", () => {
     expect(fromGate("item-7-go")).toBeLessThan(fromGate("cits-bus-stop"));
     expect(toStop("unilag-pharmacy")).toBeLessThan(100);
     expect(toStop("item-7-go")).toBeLessThan(toStop("unilag-pharmacy"));
+  });
+
+  it("passes the bus stops in order along University Road", () => {
+    const stops = ["education", "sports-center", "new-hall", "cits"].map((name) => `${name}-bus-stop`);
+    const distances = stops.map((id) => findRoute("main-gate", id)!.totalDistance);
+    expect(distances).toEqual([...distances].sort((a, b) => a - b));
   });
 
   it("returns nothing for a place it can't route to", () => {
