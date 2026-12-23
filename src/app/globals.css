@@ -2,20 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    @apply bg-land text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-danfo text-ink;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-lagoon;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+/* Map lines. --unit is one screen pixel measured in map metres, so lines keep
+   the same thickness at every zoom. */
+.road {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(var(--unit) * var(--thickness, 3) * 1px);
+}
+
+/* Lines that draw themselves. Each path has pathLength="1", so 1 is all of it. */
+.draws {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw linear forwards;
+}
+
+/* Hidden until its turn: round line ends would otherwise show as dots. */
+.draws {
+  opacity: 0;
+}
+
+@keyframes draw {
+  1% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draws {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
 }

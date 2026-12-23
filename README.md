@@ -1,6 +1,9 @@
 # UNILAG Pathfinder
 
-Finds walking routes around the University of Lagos, Akoka campus.
+Finds the shortest walk between any two points on the University of Lagos, Akoka campus, and shows Dijkstra's algorithm spreading across the map as it searches.
+
+- **Algorithm:** `src/algorithms` has the binary heap, Dijkstra and A*, tested on every pair of points against Bellman-Ford.
+- **Map:** drawn as SVG in `src/components/CampusMap.tsx`, with no map library.
 
 ## Run it
 
