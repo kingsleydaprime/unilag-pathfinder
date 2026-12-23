@@ -5,12 +5,12 @@ import "./globals.css";
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
 
 const title = "UNILAG Pathfinder";
-const description = "Find the shortest walk between any two points on the UNILAG campus, and watch the search happen.";
+const description = "Dijkstra's algorithm on a custom map of the UNILAG campus. Pick two points and watch it find the shortest path.";
 
 export const metadata: Metadata = {
   title,
   description,
-  keywords: ["UNILAG", "University of Lagos", "campus map", "walking directions", "Dijkstra"],
+  keywords: ["Dijkstra's algorithm", "shortest path", "pathfinding", "UNILAG", "University of Lagos", "campus map"],
   openGraph: {
     title,
     description,

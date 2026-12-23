@@ -1,6 +1,7 @@
 {
   "name": "unilag-pathfinder",
   "version": "0.1.0",
+  "description": "Dijkstra's algorithm, written from scratch and tested on a real map of the UNILAG campus.",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",

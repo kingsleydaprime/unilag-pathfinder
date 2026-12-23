@@ -1,81 +1,42 @@
-# UNILAG Pathfinder Application Requirements
+# UNILAG Pathfinder Requirements
 
-## Project Overview
-An interactive web application for navigating the University of Lagos campus, featuring pathfinding capabilities and animated route visualization.
+## Goal
 
-## Technical Requirements
+Build Dijkstra's algorithm from scratch and prove it works on a custom map of the UNILAG campus. Pick one point, pick another, and the algorithm finds the shortest path.
 
-### Frontend
-- Next.js 13+ (App Router)
-- React 18+
-- TypeScript
-- Custom SVG map (no map library)
-- Framer Motion for animations
-- TailwindCSS for styling
-- React Hook Form for form handling
+## Algorithm
 
-### Core Features
-1. Interactive Campus Map
-   - Custom icons for different location types:
-     * Hostels
-     * Food joints
-     * Course halls
-     * Bus stops
-     * Main gates
-     * Sports center
-     * Faculties
-     * Departments
+- Dijkstra's algorithm with a binary heap, and no pathfinding library
+- A* for comparison
+- Answers checked against Bellman-Ford for every pair of points
 
-2. Location Data Structure
-   - Coordinates (x, y)
-   - Official name
-   - Common name (student terminology)
-   - Location type
-   - Travel time estimates:
-     * Walking
-     * Cycling
-     * Driving
+## Map
 
-3. Pathfinding Features
-   - Implementation of Dijkstra's algorithm
-   - Route calculation
-   - Animated path visualization
-   - Walking avatar animation
-   - Multiple transportation modes
+- Custom SVG map, and no map library
+- Real roads and distances from OpenStreetMap
+- Places with an official name, a common name, other names people use, a type and a position
+- Positions confirmed, never guessed
 
-4. User Interface
-   - Location selection form
-   - Interactive map markers
-   - Route display
-   - Estimated travel time display
-   - Responsive design
+## Interface
 
-## Initial Location Set
-1. Main gate
-2. Education bus stop
-3. Faculty of Education
-4. Sports Center
-5. New Hall
-6. CITS
-7. Faculty of Engineering
-8. Mariere hostel
+- Choose the start and destination by tapping the map or searching
+- Show Dijkstra spreading across the map, then the shortest path
+- Show how many points Dijkstra checked
+- Show the distance, walking time and steps
+- Give a helpful message when a place has no position yet
+- Work on phones first, then larger screens
 
-## Development Requirements
-- Node.js 16+
-- npm or yarn
-- Git for version control
-- Modern web browser with JavaScript enabled
+## Built with
 
-## Additional Features
-- Real-time location updates
-- Alternative route suggestions
-- Accessibility considerations
-- Mobile responsiveness
-- Performance optimization for smooth animations
+- Next.js 15, React 19 and TypeScript
+- Tailwind CSS
+- Vitest
 
-## Performance Requirements
-- Fast route calculation
-- Smooth animations
-- Responsive UI
-- Efficient map rendering
-- Quick location search
+## Ideas for later
+
+- Footpaths missing from OpenStreetMap
+- Hostels, including Mariere, food joints and departments
+- Cycling and driving times
+- Alternative routes
+- A walking figure that follows the path
+- Live location
