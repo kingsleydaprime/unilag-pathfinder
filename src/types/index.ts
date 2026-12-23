@@ -28,6 +28,8 @@ export interface ILocation {
   icon?: string;
   /** Where it really is. Left out until someone confirms it: never guess one. */
   position?: LatLng;
+  /** Where the walkway to its entrance leaves the road, when that isn't the nearest road. */
+  entrance?: LatLng;
 }
 
 /** One stretch of road between two junctions, from OpenStreetMap. */

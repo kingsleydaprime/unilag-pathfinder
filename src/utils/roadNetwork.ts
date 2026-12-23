@@ -7,7 +7,7 @@ interface Attachment {
   /** The point sits between points[piece] and points[piece + 1] of the road. */
   piece: number;
   point: LatLng;
-  gap: number; // metres from the place to the road
+  gap: number; // metres from the place, or its entrance, to the road
 }
 
 function attachToNearestRoad(place: ILocation, position: LatLng, roads: Road[]): Attachment {
@@ -25,7 +25,7 @@ function attachToNearestRoad(place: ILocation, position: LatLng, roads: Road[]):
 
 /**
  * Builds the walking map: junctions joined by roads, with every place joined to
- * the nearest point on its nearest road. Walkers can go both ways on any road.
+ * the nearest point on its nearest road, or to its entrance if it has one. Walkers can go both ways on any road.
  */
 export function buildRoadNetwork(places: ILocation[], roads: Road[]): RoadNetwork {
   const network: RoadNetwork = new Map();
@@ -41,7 +41,7 @@ export function buildRoadNetwork(places: ILocation[], roads: Road[]): RoadNetwor
   };
 
   const attachments = places.flatMap((place) =>
-    place.position ? [attachToNearestRoad(place, place.position, roads)] : []
+    place.position ? [attachToNearestRoad(place, place.entrance ?? place.position, roads)] : []
   );
 
   roads.forEach((road, roadIndex) => {

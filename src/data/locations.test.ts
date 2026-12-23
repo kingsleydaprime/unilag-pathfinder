@@ -25,7 +25,7 @@ const NEEDS_POSITION = [
   "secondary-gate", "faculty-of-arts",
   "student-affairs-office", "security-office",
   "zenith-bank",
-  "education-bus-stop", "sports-center-bus-stop", "new-hall-bus-stop", "cits-bus-stop",
+  "education-bus-stop", "sports-center-bus-stop", "new-hall-bus-stop",
   "education-junction", "sports-center-junction", "new-hall-junction",
   "ecobank-junction", "cits-junction",
   "sports-center", "tennis-court",
@@ -101,6 +101,12 @@ describe("walking routes", () => {
       expect(route!.searched.every(({ startsAt }) => startsAt < route!.totalDistance)).toBe(true);
       expect(route!.searched[0].startsAt).toBe(0);
     }
+  });
+
+  it("goes into CITS from Kosoko Drive, straight across from the bus stop", () => {
+    const { totalDistance } = findRoute("cits-bus-stop", "cits")!;
+    expect(totalDistance).toBeGreaterThan(60);
+    expect(totalDistance).toBeLessThan(110);
   });
 
   it("returns nothing for a place it can't route to", () => {

@@ -20,7 +20,9 @@ const busStopsDetails: LocationBasicDetailsType[] = [
   {
     name: "CITS Bus Stop",
     commonName: "CITS",
-    icon: "🚏"
+    icon: "🚏",
+    aliases: ["Unilag Shuttle Bus Station"],
+    position: [6.51842, 3.39484]
   }
 ]
 
