@@ -80,4 +80,5 @@ export const sports = generateLocations({
   locations: sportDetails,
   locationType: "sports",
   idType: "suffix",
+  idAddition: ""
 });

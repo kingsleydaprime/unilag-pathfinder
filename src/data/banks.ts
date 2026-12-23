@@ -91,7 +91,7 @@ const banksDetails: LocationBasicDetailsType[] = [
         name: "Campus Road"
       },
       {
-        to: 'registry',
+        to: 'registry-office',
         distance: 150,
         description: 'Walk to Registry',
         name: "Campus Road"

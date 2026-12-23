@@ -29,7 +29,7 @@ const facultiesBasicDetails: Omit<ILocation, "id" | "type" | "isHidden">[] = [
     coordinates: { x: 400, y: 400 },
     connections: [
       {
-        to: 'gtbank',
+        to: 'gt-bank',
         distance: 100,
         description: 'Walk to GT Bank',
         name: "Campus Road"
@@ -109,7 +109,7 @@ const facultiesBasicDetails: Omit<ILocation, "id" | "type" | "isHidden">[] = [
     coordinates: { x: 500, y: 300 },
     connections: [
       {
-        to: 'gtbank',
+        to: 'gt-bank',
         distance: 50,
         description: 'Walk to GT Bank',
         name: "Campus Road"

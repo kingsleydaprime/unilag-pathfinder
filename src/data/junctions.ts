@@ -3,7 +3,7 @@ import { generateLocations } from "@/utils/locationGenerator";
 
 const junctionsDetails: LocationBasicDetailsType[] = [
   {
-    name: "Eduction Junction",
+    name: "Education Junction",
     commonName: "Education",
     icon: "T",
     coordinates: { x: 200, y: 200 },
@@ -41,7 +41,7 @@ const junctionsDetails: LocationBasicDetailsType[] = [
         name: "Campus Road"
       },
       {
-        to: "sports-center-sports",
+        to: "sports-center",
         distance: 50,
         description: "Turn to Sports Center",
         name: "Campus Road"

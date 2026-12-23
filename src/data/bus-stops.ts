@@ -3,7 +3,7 @@ import { generateLocations } from "@/utils/locationGenerator";
 
 const busStopsDetails: LocationBasicDetailsType[] = [
   {
-    name: "Eduction Bus Stop",
+    name: "Education Bus Stop",
     commonName: "Education",
     icon: "🚏",
     coordinates: { x: 200, y: 300 },
@@ -60,7 +60,7 @@ const busStopsDetails: LocationBasicDetailsType[] = [
       },
       {
         name: "Campus Road",
-        to: "gtbank",
+        to: "gt-bank",
         distance: 100,
         description: "Continue to GT Bank"
       },

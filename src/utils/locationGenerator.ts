@@ -12,12 +12,19 @@ function slugify(str: string) {
 
 interface IGenerateIdParams {
   idType: "prefix" | "suffix";
-  idAddition?: string;
+  idAddition: string;
   commonName: string;
 }
 
 function generateId({ idType, idAddition, commonName }: IGenerateIdParams) {
-  return idType === "prefix" ? slugify(`${idAddition || "location"}-${slugify(commonName)}`) : slugify(`${slugify(commonName)}-${idAddition || "location"}`)
+  const name = slugify(commonName);
+  const addition = slugify(idAddition);
+
+  if (!addition) return name;
+  if (idType === "prefix") return `${addition}-${name}`;
+
+  // "First Bank" + "bank" should be "first-bank", not "first-bank-bank"
+  return name.endsWith(`-${addition}`) ? name : `${name}-${addition}`;
 }
 
 interface GenerateLocationsParams {
@@ -25,7 +32,8 @@ interface GenerateLocationsParams {
   locations: Omit<ILocation, "id" | "type" | "isHidden">[];
   locationType: LocationType;
   defaultIcon?: string;
-  idAddition?: string
+  /** Text added to each ID. Defaults to the location type; pass "" to add nothing. */
+  idAddition?: string;
 }
 
 export const generateLocations = (
@@ -40,7 +48,7 @@ export const generateLocations = (
   const newLocations: ILocation[] = locations.map(location => {
     return {
       ...location,
-      id: generateId({ idType, idAddition: idAddition || locationType, commonName: location.commonName }),
+      id: generateId({ idType, idAddition: idAddition ?? locationType, commonName: location.commonName }),
       type: locationType,
       icon: location.icon || defaultIcon || ''
 

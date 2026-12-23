@@ -85,7 +85,6 @@ const hallsBasicDetails: Omit<ILocation, "id" | "type" | "isHidden">[] = [
 export const halls: ILocation[] = generateLocations({
   locations: hallsBasicDetails,
   locationType: "hall",
-  idType: "prefix",
-  defaultIcon: "🏫",
-  idAddition: "faculty-of"
+  idType: "suffix",
+  defaultIcon: "🏫"
 })
