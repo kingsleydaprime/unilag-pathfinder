@@ -29,3 +29,21 @@ export function closestPointOnPiece(target: LatLng, a: LatLng, b: LatLng): LatLn
   const t = Math.max(0, Math.min(1, along)); // stay between a and b
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 }
+
+/** Turns latitude and longitude into flat x and y metres, with (0, 0) at the top left. */
+export function createProjection(points: LatLng[], padding: number) {
+  const lats = points.map(([lat]) => lat);
+  const lngs = points.map(([, lng]) => lng);
+  const [top, bottom] = [Math.max(...lats), Math.min(...lats)];
+  const [left, right] = [Math.min(...lngs), Math.max(...lngs)];
+  const metresPerDegree = toRadians(1) * EARTH_RADIUS;
+  const shrink = Math.cos(toRadians((top + bottom) / 2));
+
+  // Latitude grows upwards but screens count downwards, so y is flipped.
+  const project = ([lat, lng]: LatLng) => ({
+    x: (lng - left) * shrink * metresPerDegree + padding,
+    y: (top - lat) * metresPerDegree + padding,
+  });
+  const corner = project([bottom, right]);
+  return { project, width: corner.x + padding, height: corner.y + padding };
+}

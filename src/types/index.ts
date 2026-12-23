@@ -13,7 +13,7 @@ export type LocationType =
   | 'carPark'
   | 'office';
 
-/** Latitude, then longitude, in degrees. The same order Leaflet uses. */
+/** Latitude, then longitude, in degrees. */
 export type LatLng = [number, number];
 
 export type LocationBasicDetailsType = Omit<ILocation, 'id' | 'type'>
