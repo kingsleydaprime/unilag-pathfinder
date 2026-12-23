@@ -14,9 +14,10 @@ const EXPECTED_IDS = [
   "wema-bank", "first-bank", "access-bank", "gt-bank", "zenith-bank",
   "education-bus-stop", "sports-center-bus-stop", "new-hall-bus-stop", "cits-bus-stop",
   "education-junction", "sports-center-junction", "new-hall-junction",
-  "ecobank-junction", "cits-junction",
+  "ecobank-junction",
   "sports-center", "swimming-pool", "tennis-court",
   "multi-purpose-hall", "new-hall",
+  "item-7-go", "unilag-pharmacy",
 ];
 
 // Nobody has confirmed where these are, so the app doesn't offer them.
@@ -27,7 +28,7 @@ const NEEDS_POSITION = [
   "zenith-bank",
   "education-bus-stop", "sports-center-bus-stop", "new-hall-bus-stop",
   "education-junction", "sports-center-junction", "new-hall-junction",
-  "ecobank-junction", "cits-junction",
+  "ecobank-junction",
   "sports-center", "tennis-court",
 ];
 
@@ -107,6 +108,15 @@ describe("walking routes", () => {
     const { totalDistance } = findRoute("cits-bus-stop", "cits")!;
     expect(totalDistance).toBeGreaterThan(60);
     expect(totalDistance).toBeLessThan(110);
+  });
+
+  it("passes the pharmacy, then Item 7 Go, then the CITS bus stop", () => {
+    const fromGate = (id: string) => findRoute("main-gate", id)!.totalDistance;
+    const toStop = (id: string) => findRoute(id, "cits-bus-stop")!.totalDistance;
+    expect(fromGate("unilag-pharmacy")).toBeLessThan(fromGate("item-7-go"));
+    expect(fromGate("item-7-go")).toBeLessThan(fromGate("cits-bus-stop"));
+    expect(toStop("unilag-pharmacy")).toBeLessThan(100);
+    expect(toStop("item-7-go")).toBeLessThan(toStop("unilag-pharmacy"));
   });
 
   it("returns nothing for a place it can't route to", () => {

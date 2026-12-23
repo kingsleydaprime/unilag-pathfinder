@@ -13,7 +13,7 @@ const officesDetails: LocationBasicDetailsType[] = [
     name: "CITS",
     commonName: "CITS",
     icon: "💻",
-    aliases: ["Centre for Information Technology and Systems"],
+    aliases: ["Centre for Information Technology and Systems", "CITS Junction"],
     position: [6.51821, 3.39556],
     entrance: [6.5184, 3.39512] // on Kosoko Drive, across from the CITS bus stop
   },

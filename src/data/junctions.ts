@@ -21,11 +21,6 @@ const junctionsDetails: LocationBasicDetailsType[] = [
     name: "Ecobank Junction",
     commonName: "Ecobank",
     icon: "T"
-  },
-  {
-    name: "CITS Junction",
-    commonName: "CITS",
-    icon: "T", 
   }
 ];
 

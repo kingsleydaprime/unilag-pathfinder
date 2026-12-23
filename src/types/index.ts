@@ -11,7 +11,8 @@ export type LocationType =
   | 'waypoint'
   | 'bank'
   | 'carPark'
-  | 'office';
+  | 'office'
+  | 'pharmacy';
 
 /** Latitude, then longitude, in degrees. */
 export type LatLng = [number, number];
