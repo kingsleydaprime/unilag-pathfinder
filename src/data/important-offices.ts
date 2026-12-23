@@ -3,23 +3,20 @@ import { generateLocations } from "@/utils/locationGenerator";
 
 const officesDetails: LocationBasicDetailsType[] = [
   {
-    name: "Vice Chancellor's Office",
-    commonName: "VC Office",
-    icon: "🏛️"
-  },
-  {
-    name: "Registry",
-    commonName: "Registry",
-    icon: "📋"
+    name: "Senate Building",
+    commonName: "Senate Building",
+    icon: "🏛️",
+    aliases: ["Vice Chancellor's Office", "VC's Office", "Registry"],
+    position: [6.51961, 3.39885]
   },
   {
     name: "Student Affairs Office",
-    commonName: "Student Affairs",
+    commonName: "Student Affairs Office",
     icon: "🎓"
   },
   {
     name: "Security Office",
-    commonName: "Security",
+    commonName: "Security Office",
     icon: "🛡️"
   }
 ];
@@ -27,5 +24,6 @@ const officesDetails: LocationBasicDetailsType[] = [
 export const importantOffices = generateLocations({
   locations: officesDetails,
   locationType: "office",
-  idType: "suffix"
+  idType: "suffix",
+  idAddition: ""
 });

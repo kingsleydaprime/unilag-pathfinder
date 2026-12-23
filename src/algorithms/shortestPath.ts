@@ -7,6 +7,8 @@ export interface ShortestPath {
   links: RoadLink[];
   /** Points in the order the algorithm settled them. */
   explored: string[];
+  /** The shortest distance found so far to every point the search saw. */
+  distances: Map<string, number>;
 }
 
 /**
@@ -73,5 +75,5 @@ function search(
     links.push(link);
     id = from;
   }
-  return { distance: distances.get(end)!, links: links.reverse(), explored: [...settled] };
+  return { distance: distances.get(end)!, links: links.reverse(), explored: [...settled], distances };
 }

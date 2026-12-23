@@ -10,25 +10,25 @@ const EXPECTED_IDS = [
   "faculty-of-science", "faculty-of-arts", "faculty-of-engineering",
   "faculty-of-environmental-science", "faculty-of-education", "faculty-of-law",
   "faculty-of-management-science",
-  "vc-office", "registry-office", "student-affairs-office", "security-office",
+  "senate-building", "student-affairs-office", "security-office",
   "wema-bank", "first-bank", "access-bank", "gt-bank", "zenith-bank",
   "education-bus-stop", "sports-center-bus-stop", "new-hall-bus-stop", "cits-bus-stop",
   "education-junction", "sports-center-junction", "new-hall-junction",
   "ecobank-junction", "cits-junction",
   "sports-center", "swimming-pool", "tennis-court",
-  "multi-purpose-hall", "jelili-adebisi-hall", "new-hall",
+  "multi-purpose-hall", "new-hall",
 ];
 
 // Nobody has confirmed where these are, so the app doesn't offer them.
 // Give a place a position in src/data, then delete it from this list.
 const NEEDS_POSITION = [
   "secondary-gate", "faculty-of-arts",
-  "vc-office", "registry-office", "student-affairs-office", "security-office",
+  "student-affairs-office", "security-office",
   "zenith-bank",
   "education-bus-stop", "sports-center-bus-stop", "new-hall-bus-stop", "cits-bus-stop",
   "education-junction", "sports-center-junction", "new-hall-junction",
   "ecobank-junction", "cits-junction",
-  "sports-center", "tennis-court", "jelili-adebisi-hall",
+  "sports-center", "tennis-court",
 ];
 
 const placed = locations.flatMap(({ id, position }) => (position ? [{ id, position }] : []));
@@ -92,6 +92,15 @@ describe("walking routes", () => {
       ({ route }) => Math.abs(route!.steps.reduce((sum, { metres }) => sum + metres, 0) - route!.totalDistance) > 0.01
     );
     expect(wrong.map(label)).toEqual([]);
+  });
+
+  it("records each searched road once, starting from a point already reached", () => {
+    for (const { route } of routes) {
+      const seen = route!.searched.map(({ points }) => JSON.stringify([...points].sort()));
+      expect(new Set(seen).size).toBe(seen.length);
+      expect(route!.searched.every(({ startsAt }) => startsAt < route!.totalDistance)).toBe(true);
+      expect(route!.searched[0].startsAt).toBe(0);
+    }
   });
 
   it("returns nothing for a place it can't route to", () => {

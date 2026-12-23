@@ -5,13 +5,9 @@ const hallsBasicDetails: LocationBasicDetailsType[] = [
   {
     name: "Multi Purpose Hall",
     commonName: "Multi Purpose",
+    aliases: ["Jelili Adebisi Omotola Hall", "Multipurpose Hall"],
     icon: "🏫",
     position: [6.51675, 3.3874]
-  },
-  {
-    name: "Jelili Adebisi Hall",
-    commonName: "Jelili Adebisi",
-    icon: "🏫"
   },
   {
     name: "New Hall",

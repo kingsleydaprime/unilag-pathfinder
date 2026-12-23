@@ -22,6 +22,8 @@ export interface ILocation {
   id: string;
   name: string;
   commonName: string;
+  /** Other names people search for, including offices inside the building. */
+  aliases?: string[];
   type: LocationType;
   icon?: string;
   /** Where it really is. Left out until someone confirms it: never guess one. */
@@ -53,8 +55,17 @@ export interface RouteStep {
   metres: number;
 }
 
+/** A road Dijkstra walked along, and how far from the start it was at the time. */
+export interface SearchedRoad {
+  points: LatLng[];
+  startsAt: number;
+  metres: number;
+}
+
 export interface RouteDetails {
   points: LatLng[];
   steps: RouteStep[];
   totalDistance: number;
+  searched: SearchedRoad[];
+  pointsChecked: number;
 }

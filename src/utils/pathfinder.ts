@@ -1,7 +1,7 @@
-import { dijkstra } from "../algorithms/shortestPath";
+import { dijkstra, ShortestPath } from "../algorithms/shortestPath";
 import { locations } from "../data/locations";
 import roadData from "../data/roads.json";
-import { LatLng, Road, RoadLink, RouteDetails, RouteStep } from "../types";
+import { LatLng, Road, RoadLink, RouteDetails, RouteStep, SearchedRoad } from "../types";
 import { buildRoadNetwork } from "./roadNetwork";
 
 const SHORTEST_STEP = 25; // metres
@@ -18,10 +18,8 @@ export const pickablePoints = [...network.keys()]
 function nameOf(id: string): string {
   const place = placeById.get(id);
   if (place) return place.name;
-  const links = network.get(id)!;
-  const road = links.find(({ name }) => name)?.name;
-  const atEnd = links.length === 1;
-  return `${atEnd ? "End of" : "Point on"} ${road ?? "an unnamed road"}`;
+  const road = network.get(id)!.find(({ name }) => name)?.name;
+  return `Point on ${road ?? "the map"}`;
 }
 
 /** The shortest walk between two points, or null if there isn't one. */
@@ -32,7 +30,22 @@ export function findRoute(startId: string, endId: string): RouteDetails | null {
     points: path.links.flatMap(({ points }, index) => (index === 0 ? points : points.slice(1))),
     steps: describe(nameOf(startId), nameOf(endId), path.links),
     totalDistance: path.distance,
+    searched: searchedRoads(path),
+    pointsChecked: path.explored.length,
   };
+}
+
+/** The roads Dijkstra walked along, each one in the direction the search travelled. */
+function searchedRoads({ explored, distances, distance }: ShortestPath): SearchedRoad[] {
+  return explored.flatMap((id) => {
+    const startsAt = distances.get(id)!;
+    if (startsAt >= distance) return [];
+    return network
+      .get(id)!
+      // Every road is stored from both ends. Keep the end the search reached first.
+      .filter(({ to }) => startsAt < distances.get(to)! || (startsAt === distances.get(to) && id < to))
+      .map(({ points, metres }) => ({ points, startsAt, metres }));
+  });
 }
 
 /**
