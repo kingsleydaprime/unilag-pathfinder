@@ -10,7 +10,7 @@ const EXPECTED_IDS = [
   "faculty-of-science", "faculty-of-arts", "faculty-of-engineering",
   "faculty-of-environmental-science", "faculty-of-education", "faculty-of-law",
   "faculty-of-management-science",
-  "senate-building", "student-affairs-office", "security-office",
+  "senate-building", "cits", "student-affairs-office", "security-office",
   "wema-bank", "first-bank", "access-bank", "gt-bank", "zenith-bank",
   "education-bus-stop", "sports-center-bus-stop", "new-hall-bus-stop", "cits-bus-stop",
   "education-junction", "sports-center-junction", "new-hall-junction",

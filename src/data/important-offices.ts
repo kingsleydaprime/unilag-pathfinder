@@ -10,6 +10,13 @@ const officesDetails: LocationBasicDetailsType[] = [
     position: [6.51961, 3.39885]
   },
   {
+    name: "CITS",
+    commonName: "CITS",
+    icon: "💻",
+    aliases: ["Centre for Information Technology and Systems"],
+    position: [6.51821, 3.39556]
+  },
+  {
     name: "Student Affairs Office",
     commonName: "Student Affairs Office",
     icon: "🎓"

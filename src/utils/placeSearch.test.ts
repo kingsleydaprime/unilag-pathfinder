@@ -16,6 +16,8 @@ describe("place search", () => {
     expect(ids("vcs office")).toEqual(["senate-building"]);
     expect(ids("VC’s")).toEqual(["senate-building"]);
     expect(ids("jelili")).toEqual(["multi-purpose-hall"]);
+    expect(ids("information technology")).toEqual(["cits"]);
+    expect(ids("cits")[0]).toBe("cits"); // the building we can route to, before its bus stop
   });
 
   it("copes with word order, British spelling and capitals", () => {
