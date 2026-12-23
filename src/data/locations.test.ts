@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { findPathWithDirections } from "../utils/pathfinder";
+import { distanceBetween } from "../utils/geo";
+import { findRoute } from "../utils/pathfinder";
 import { locations } from "./locations";
 
 // Every place the app must have. Add new places here on purpose, so that
@@ -18,64 +19,82 @@ const EXPECTED_IDS = [
   "multi-purpose-hall", "jelili-adebisi-hall", "new-hall",
 ];
 
-// The data gives two distances for these paths, depending on direction.
-// Nobody has confirmed the right one yet. Delete a line once its data is fixed.
-const UNCONFIRMED_DISTANCES = [
-  "cits-bus-stop <-> new-hall-bus-stop",
-  "faculty-of-arts <-> gt-bank",
-  "faculty-of-science <-> main-gate",
-  "multi-purpose-hall <-> wema-bank",
-  "sports-center-bus-stop <-> tennis-court",
+// Nobody has confirmed where these are, so the app doesn't offer them.
+// Give a place a position in src/data, then delete it from this list.
+const NEEDS_POSITION = [
+  "secondary-gate", "faculty-of-arts",
+  "vc-office", "registry-office", "student-affairs-office", "security-office",
+  "zenith-bank",
+  "education-bus-stop", "sports-center-bus-stop", "new-hall-bus-stop", "cits-bus-stop",
+  "education-junction", "sports-center-junction", "new-hall-junction",
+  "ecobank-junction", "cits-junction",
+  "sports-center", "tennis-court", "jelili-adebisi-hall",
 ];
 
-const ids = new Set(locations.map((location) => location.id));
-const paths = locations.flatMap((location) =>
-  location.connections.map((connection) => ({
-    from: location.id,
-    to: connection.to,
-    distance: connection.distance,
-  }))
-);
-const findBack = (path: { from: string; to: string }) =>
-  paths.find((other) => other.from === path.to && other.to === path.from);
+const placed = locations.flatMap(({ id, position }) => (position ? [{ id, position }] : []));
+const pairs = placed.flatMap((from) => placed.filter((to) => to !== from).map((to) => ({ from, to })));
+const routes = pairs.map(({ from, to }) => ({ from, to, route: findRoute(from.id, to.id) }));
+const label = ({ from, to }: (typeof pairs)[number]) => `${from.id} -> ${to.id}`;
 
-describe("campus data", () => {
+describe("campus places", () => {
   it("has every expected place exactly once", () => {
-    expect(locations.map((location) => location.id).sort()).toEqual([...EXPECTED_IDS].sort());
+    expect(locations.map(({ id }) => id).sort()).toEqual([...EXPECTED_IDS].sort());
   });
 
-  it("only connects to places that exist", () => {
-    const broken = paths.filter((path) => !ids.has(path.to));
-    expect(broken).toEqual([]);
+  it("has a position for every place, except the listed unconfirmed ones", () => {
+    const missing = locations.filter(({ position }) => !position).map(({ id }) => id);
+    expect(missing.sort()).toEqual([...NEEDS_POSITION].sort());
   });
 
-  it("has sensible paths: above zero metres, no loops, no duplicates", () => {
-    const keys = paths.map((path) => `${path.from} -> ${path.to}`);
-    expect(paths.filter((path) => !(path.distance > 0) || path.from === path.to)).toEqual([]);
-    expect(keys.filter((key, index) => keys.indexOf(key) !== index)).toEqual([]);
+  it("puts every place on campus, not swapped or mistyped", () => {
+    const outside = placed.filter(
+      ({ position: [lat, lng] }) => lat < 6.501 || lat > 6.523 || lng < 3.383 || lng > 3.405
+    );
+    expect(outside).toEqual([]);
   });
 
-  it("has a way back for every path", () => {
-    const oneWay = paths.filter((path) => !findBack(path));
-    expect(oneWay).toEqual([]);
+  it("gives no two places the same spot", () => {
+    const spots = placed.map(({ position }) => position.join(","));
+    expect(new Set(spots).size).toBe(spots.length);
+  });
+});
+
+describe("walking routes", () => {
+  it("can reach every place from every other place", () => {
+    expect(routes.filter(({ route }) => !route).map(label)).toEqual([]);
   });
 
-  it("has the same distance both ways, except the listed unconfirmed paths", () => {
-    const different = paths
-      .filter((path) => path.from < path.to && findBack(path)?.distance !== path.distance)
-      .map((path) => `${path.from} <-> ${path.to}`);
-    expect(different.sort()).toEqual(UNCONFIRMED_DISTANCES);
+  it("starts and ends exactly at the chosen places", () => {
+    const wrong = routes.filter(
+      ({ from, to, route }) =>
+        distanceBetween(route!.points[0], from.position) > 0.01 ||
+        distanceBetween(route!.points[route!.points.length - 1], to.position) > 0.01
+    );
+    expect(wrong.map(label)).toEqual([]);
   });
 
-  it("can find a route between every pair of places", () => {
-    const noRoute: string[] = [];
-    for (const from of ids) {
-      for (const to of ids) {
-        if (from === to) continue;
-        const { path } = findPathWithDirections(from, to);
-        if (path[0] !== from || path[path.length - 1] !== to) noRoute.push(`${from} -> ${to}`);
-      }
-    }
-    expect(noRoute).toEqual([]);
+  it("is never shorter than a straight line", () => {
+    const impossible = routes.filter(
+      ({ from, to, route }) => route!.totalDistance < distanceBetween(from.position, to.position) - 0.01
+    );
+    expect(impossible.map(label)).toEqual([]);
+  });
+
+  it("is the same length in both directions", () => {
+    const uneven = routes.filter(
+      ({ from, to, route }) => Math.abs(route!.totalDistance - findRoute(to.id, from.id)!.totalDistance) > 0.01
+    );
+    expect(uneven.map(label)).toEqual([]);
+  });
+
+  it("has steps that add up to the whole distance", () => {
+    const wrong = routes.filter(
+      ({ route }) => Math.abs(route!.steps.reduce((sum, { metres }) => sum + metres, 0) - route!.totalDistance) > 0.01
+    );
+    expect(wrong.map(label)).toEqual([]);
+  });
+
+  it("returns nothing for a place it can't route to", () => {
+    expect(findRoute("main-gate", "no-such-place")).toBeNull();
   });
 });

@@ -29,7 +29,7 @@ function generateId({ idType, idAddition, commonName }: IGenerateIdParams) {
 
 interface GenerateLocationsParams {
   idType: "prefix" | "suffix";
-  locations: Omit<ILocation, "id" | "type" | "isHidden">[];
+  locations: Omit<ILocation, "id" | "type">[];
   locationType: LocationType;
   defaultIcon?: string;
   /** Text added to each ID. Defaults to the location type; pass "" to add nothing. */

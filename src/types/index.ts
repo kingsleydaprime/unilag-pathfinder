@@ -13,56 +13,48 @@ export type LocationType =
   | 'carPark'
   | 'office';
 
-export interface IConnection {
-  to: string;
-  distance: number;
-  description: string;
-  name?: string; // Optional road/path name
-}
+/** Latitude, then longitude, in degrees. The same order Leaflet uses. */
+export type LatLng = [number, number];
 
-export type LocationBasicDetailsType = Omit<ILocation, 'id' | 'type' | 'isHidden'>
+export type LocationBasicDetailsType = Omit<ILocation, 'id' | 'type'>
 
 export interface ILocation {
   id: string;
   name: string;
   commonName: string;
-  coordinates: {
-    x: number;
-    y: number;
-  };
   type: LocationType;
-  icon?: string; // Made optional since hidden junctions don't need icons
-  connections: IConnection[];
-  isHidden?: boolean; // For waypoints that shouldn't be shown in the UI
+  icon?: string;
+  /** Where it really is. Left out until someone confirms it: never guess one. */
+  position?: LatLng;
 }
 
-export interface RouteSegment {
-  from: ILocation;
-  to: ILocation;
-  connection: IConnection;
+/** One stretch of road between two junctions, from OpenStreetMap. */
+export interface Road {
+  from: number;
+  to: number;
+  name?: string;
+  kind: string;
+  oneway?: boolean; // for vehicles
+  points: LatLng[];
+}
+
+export interface RoadLink {
+  to: string;
+  metres: number;
+  points: LatLng[];
+  name?: string;
+}
+
+/** Each junction or place, with the roads leading out of it. */
+export type RoadNetwork = Map<string, RoadLink[]>;
+
+export interface RouteStep {
+  instruction: string;
+  metres: number;
 }
 
 export interface RouteDetails {
-  path: string[];
-  segments: RouteSegment[];
+  points: LatLng[];
+  steps: RouteStep[];
   totalDistance: number;
-  directions: string[];
-}
-
-export interface TravelTimes {
-  walking: number;
-  running: number;
-  cycling: number;
-  driving: number;
-}
-
-export interface MapBounds {
-  northEast: {
-    lat: number;
-    lng: number;
-  };
-  southWest: {
-    lat: number;
-    lng: number;
-  };
 }

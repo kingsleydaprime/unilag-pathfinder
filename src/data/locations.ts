@@ -7,9 +7,8 @@ import { halls } from './halls';
 import { importantOffices } from './important-offices';
 import { junctions } from './junctions';
 import { sports } from './sports';
-import { makePathsTwoWay } from '../utils/twoWayPaths';
 
-export const locations: ILocation[] = makePathsTwoWay([
+export const locations: ILocation[] = [
   ...gates,
   ...faculties,
   ...importantOffices,
@@ -18,4 +17,4 @@ export const locations: ILocation[] = makePathsTwoWay([
   ...junctions,
   ...sports,
   ...halls
-]);
+];

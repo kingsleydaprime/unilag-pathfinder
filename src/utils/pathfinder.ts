@@ -1,5 +1,7 @@
-import { locations } from '../data/locations';
-import { RouteDetails, TravelTimes, RouteSegment } from '../types';
+import { locations } from "../data/locations";
+import roadData from "../data/roads.json";
+import { ILocation, Road, RoadLink, RouteDetails, RouteStep } from "../types";
+import { buildRoadNetwork } from "./roadNetwork";
 
 interface QueueItem {
   id: string;
@@ -7,139 +9,97 @@ interface QueueItem {
 }
 
 class PriorityQueue {
-  private items: QueueItem[];
-
-  constructor() {
-    this.items = [];
-  }
+  private items: QueueItem[] = [];
 
   enqueue(id: string, priority: number) {
     this.items.push({ id, priority });
     this.items.sort((a, b) => a.priority - b.priority);
   }
 
-  dequeue(): string | null {
-    return this.items.length > 0 ? this.items.shift()?.id || null : null;
-  }
-
-  isEmpty(): boolean {
-    return this.items.length === 0;
+  dequeue(): QueueItem | undefined {
+    return this.items.shift();
   }
 }
 
-export function findPathWithDirections(startId: string, endId: string): RouteDetails {
-  const distances: { [key: string]: number } = {};
-  const previous: { [key: string]: string | null } = {};
+const SHORTEST_STEP = 25; // metres
+
+const network = buildRoadNetwork(locations, roadData.roads as unknown as Road[]);
+const placeById = new Map(locations.map((place) => [place.id, place]));
+
+/** Dijkstra: always explore the closest unexplored point next. Returns null if there is no route. */
+export function findRoute(startId: string, endId: string): RouteDetails | null {
+  const start = placeById.get(startId);
+  const end = placeById.get(endId);
+  if (!start || !end || !network.has(startId) || !network.has(endId)) return null;
+
+  const distances = new Map<string, number>([[startId, 0]]);
+  const arrivedBy = new Map<string, { from: string; link: RoadLink }>();
   const queue = new PriorityQueue();
-
-  // Initialize distances
-  locations.forEach(loc => {
-    distances[loc.id] = loc.id === startId ? 0 : Infinity;
-    previous[loc.id] = null;
-  });
-
   queue.enqueue(startId, 0);
 
-  // Find shortest path
-  while (!queue.isEmpty()) {
-    const currentId = queue.dequeue();
-    if (!currentId) continue;
+  for (let item = queue.dequeue(); item; item = queue.dequeue()) {
+    if (item.id === endId) break;
+    if (item.priority > distances.get(item.id)!) continue; // a shorter way was already found
 
-    const current = locations.find(loc => loc.id === currentId);
-    if (!current) continue;
-
-    // Check all connections
-    for (const connection of current.connections) {
-      const newDistance = distances[currentId] + connection.distance;
-
-      if (newDistance < distances[connection.to]) {
-        distances[connection.to] = newDistance;
-        previous[connection.to] = currentId;
-        queue.enqueue(connection.to, newDistance);
+    for (const link of network.get(item.id)!) {
+      const distance = item.priority + link.metres;
+      if (distance < (distances.get(link.to) ?? Infinity)) {
+        distances.set(link.to, distance);
+        arrivedBy.set(link.to, { from: item.id, link });
+        queue.enqueue(link.to, distance);
       }
     }
   }
 
-  // Build the path
-  const path: string[] = [];
-  let current = endId;
+  const totalDistance = distances.get(endId);
+  if (totalDistance === undefined) return null;
 
-  // Check if path exists
-  if (distances[endId] === Infinity) {
-    return {
-      path: [],
-      segments: [],
-      directions: ['No path found between these locations'],
-      totalDistance: 0
-    };
-  }
-
-  // Reconstruct path
-  while (current) {
-    path.unshift(current);
-    current = previous[current] as string;
-  }
-
-  // Create segments and directions
-  const segments: RouteSegment[] = [];
-  const directions: string[] = [];
-  let totalDistance = 0;
-  let directionCount = 1;
-
-  // Add start location
-  const startLoc = locations.find(loc => loc.id === startId);
-  if (startLoc && !startLoc.isHidden) {
-    directions.push(`${directionCount}. Start at ${startLoc.name}`);
-    directionCount++;
-  }
-
-  // Build segments and directions
-  for (let i = 0; i < path.length - 1; i++) {
-    const fromLoc = locations.find(loc => loc.id === path[i]);
-    const toLoc = locations.find(loc => loc.id === path[i + 1]);
-
-    if (fromLoc && toLoc) {
-      const connection = fromLoc.connections.find(conn => conn.to === toLoc.id);
-
-      if (connection) {
-        // Always add segment for continuous path
-        segments.push({
-          from: fromLoc,
-          to: toLoc,
-          connection: connection
-        });
-
-        // Add direction for visible locations
-        if (!toLoc.isHidden) {
-          const isLast = i === path.length - 2;
-          const action = isLast ? 'Get to' : 'Move to';
-          directions.push(`${directionCount}. ${action} ${toLoc.name}`);
-          directionCount++;
-        }
-
-        totalDistance += connection.distance;
-      }
-    }
+  const links: RoadLink[] = [];
+  for (let id = endId; id !== startId; ) {
+    const { from, link } = arrivedBy.get(id)!;
+    links.unshift(link);
+    id = from;
   }
 
   return {
-    path,
-    segments,
-    directions,
-    totalDistance
+    points: links.flatMap((link, index) => (index === 0 ? link.points : link.points.slice(1))),
+    steps: describe(start, end, links),
+    totalDistance,
   };
 }
 
-export function calculateTravelTime(distance: number): TravelTimes {
-  // Average speeds (meters per minute)
-  const walkingSpeed = 83;  // 5 km/h
-  const runningSpeed = 167; // 10 km/h
-  const cyclingSpeed = 250; // 15 km/h
-
-  return {
-    walking: Math.round(distance / walkingSpeed),
-    running: Math.round(distance / runningSpeed),
-    cycling: Math.round(distance / cyclingSpeed),
-    driving: Math.round(distance / 400)
+/**
+ * One step per road, so ten short pieces of University Road read as one step.
+ * Tiny pieces, such as crossing a junction, are counted with the road around them.
+ */
+function describe(start: ILocation, end: ILocation, links: RoadLink[]): RouteStep[] {
+  const joinSameRoad = (parts: { name?: string; metres: number }[]) => {
+    const joined: { name?: string; metres: number }[] = [];
+    for (const { name, metres } of parts) {
+      const last = joined[joined.length - 1];
+      if (last && last.name === name) last.metres += metres;
+      else joined.push({ name, metres });
+    }
+    return joined;
   };
+
+  const roads: { name?: string; metres: number }[] = [];
+  let carried = 0; // tiny pieces before the first real road
+  for (const part of joinSameRoad(links)) {
+    if (part.metres >= SHORTEST_STEP) {
+      roads.push({ ...part, metres: part.metres + carried });
+      carried = 0;
+    } else if (roads.length > 0) roads[roads.length - 1].metres += part.metres;
+    else carried += part.metres;
+  }
+  if (carried > 0) roads.push({ metres: carried });
+
+  return [
+    { instruction: `Start at ${start.name}`, metres: 0 },
+    ...joinSameRoad(roads).map(({ name, metres }) => ({
+      instruction: name ? `Follow ${name}` : "Follow the unnamed road or path",
+      metres,
+    })),
+    { instruction: `Arrive at ${end.name}`, metres: 0 },
+  ];
 }
