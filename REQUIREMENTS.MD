@@ -9,7 +9,7 @@ An interactive web application for navigating the University of Lagos campus, fe
 - Next.js 13+ (App Router)
 - React 18+
 - TypeScript
-- Leaflet.js for map visualization
+- Custom SVG map (no map library)
 - Framer Motion for animations
 - TailwindCSS for styling
 - React Hook Form for form handling
